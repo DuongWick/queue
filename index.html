@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
 <title>Đặt lịch xem bói</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;subset=vietnamese&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf6ef;--card:#fff;--tx:#2b2118;--mu:#7a6a5a;--ac:#8c2f39;--ac2:#b8862f;--bd:#e6dccb;--ok:#2f7a4d}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1613;--card:#2a211c;--tx:#f3eadf;--mu:#b5a592;--ac:#e0707a;--ac2:#d9a94e;--bd:#44372e;--ok:#5fc08a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Noto Serif","Times New Roman",Tahoma,serif}
-button,input,textarea{font-family:inherit}
+button,input,textarea,select{font-family:inherit}
 main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:26px;margin:8px 0 4px;color:var(--ac)}
 h2{font-size:18px;margin:24px 0 8px}
@@ -21,37 +23,48 @@ h2{font-size:18px;margin:24px 0 8px}
 .opts{display:grid;gap:12px;grid-template-columns:1fr 1fr}
 @media(max-width:520px){.opts{grid-template-columns:1fr}}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:#fff;padding:10px 14px}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
 button.ghost{background:transparent;color:var(--ac)}
 button.sm{padding:4px 10px;font-size:14px}
 button.opt{text-align:left;padding:16px;background:var(--card);color:var(--tx);border:2px solid var(--bd)}
 button.opt:hover{border-color:var(--ac2)}
 button.opt b{display:block;color:var(--ac);margin-bottom:4px}
-select{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin:4px 0 10px}
-input,textarea{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin:4px 0 10px}
+select,input,textarea{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin:4px 0 10px}
+input[type=checkbox]{width:auto;margin:4px 8px 0 0;flex:none}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tag{font-size:12px;border-radius:99px;padding:2px 10px;border:1px solid var(--ac2);color:var(--ac2)}
 .tag.free{border-color:var(--mu);color:var(--mu)} .tag.ok{border-color:var(--ok);color:var(--ok)}
 .pos{font-size:28px;font-weight:bold;color:var(--ac);min-width:44px}
 .q{display:flex;gap:12px;align-items:flex-start}
 .me{border-color:var(--ac2);border-width:2px}
+.cur{border-color:var(--ok);border-width:2px}
 .bank{background:var(--bg);border:1px dashed var(--ac2);border-radius:8px;padding:10px;margin:10px 0;font-size:15px;word-break:break-all}
 .bank img{display:block;max-width:240px;width:100%;margin:8px auto;border-radius:8px;background:#fff}
-.err{color:var(--ac);font-size:14px}
-.hide{display:none}
+.err{color:var(--ac);font-size:14px;min-height:1em}
+.hide{display:none!important}
+.banner{border-radius:10px;padding:10px 14px;margin:8px 0;font-weight:bold;border:1px solid var(--ok);color:var(--ok)}
+.banner.warn2{border-color:var(--ac2);color:var(--ac2)}
+.consent{display:flex;align-items:flex-start;font-size:14px;color:var(--mu);margin:0 0 10px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--bd)}
 th{color:var(--mu);font-weight:normal;font-size:13px}
 tr:last-child td{border-bottom:0}
 tr.mine td{background:rgba(184,134,47,.15);font-weight:bold}
-.warn{font-style:italic;text-align:right;font-size:13px;color:var(--mu);margin:0 0 12px}
+tr.curr td{color:var(--ok);font-weight:bold}
 footer{margin-top:40px;text-align:center}
+#toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:9;width:min(92vw,420px)}
+.toast{background:var(--card);color:var(--tx);border:1px solid var(--ac2);border-left:5px solid var(--ac2);border-radius:10px;padding:10px 14px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:15px}
+.toast.bad{border-color:var(--ac);border-left-color:var(--ac)}
+.toast.good{border-color:var(--ok);border-left-color:var(--ok)}
 </style>
 </head>
 <body>
 <main id="app">
 <h1>🔮 Đặt lịch xem bói</h1>
 <p class="sub"><i>Không nhận xem cho người dưới 16 tuổi, người theo Thiên chúa giáo.</i></p>
-<div id="status" class="note">Đang kết nối…</div>
+<div id="status" class="note" role="status" aria-live="polite">Đang kết nối…</div>
+<div id="closedBanner" class="card note hide" role="status">⏸ Hiện đang tạm đóng nhận khách. Vui lòng quay lại sau nhé.</div>
 
 <section id="chooseKind" class="hide">
   <div class="opts">
@@ -71,12 +84,14 @@ footer{margin-top:40px;text-align:center}
 <section id="form" class="hide card">
   <div class="row"><b id="formTitle"></b><button class="ghost sm" id="back">← Quay lại</button></div>
   <div id="slotBox" class="hide"><label>Chọn thời gian xem<select id="slot"></select></label></div>
-  <label>Tên (hoặc biệt danh)<input id="name" maxlength="60"></label>
+  <label>Tên (hoặc biệt danh)<input id="name" maxlength="60" autocomplete="nickname"></label>
+  <label>TikTok ID <span class="note">(để chủ trang gọi đúng người trên Live)</span><input id="tiktok" maxlength="60" placeholder="@tên_tiktok"></label>
   <label>Năm sinh dương lịch<input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="VD: 1995"></label>
-  <label>Tôn giáo hiện tại đang theo<input id="religion" list="religions" maxlength="40" placeholder="Phật giáo, Thiên chúa giáo, Hồi giáo,...">
-    <datalist id="religions"><option value="Phật giáo"><option value="Thiên chúa giáo"><option value="Tin lành"><option value="Hồi giáo"><option value="Ấn Độ giáo"><option value="Đạo Cao Đài"><option value="Phật giáo Hòa Hảo"><option value="Thờ cúng tổ tiên"><option value="Không theo tôn giáo"></datalist></label>
+  <label>Tôn giáo hiện tại đang theo<input id="religion" list="religions" maxlength="40" placeholder="Phật giáo, Hồi giáo, Không theo tôn giáo,...">
+    <datalist id="religions"><option value="Phật giáo"><option value="Hồi giáo"><option value="Ấn Độ giáo"><option value="Đạo Cao Đài"><option value="Phật giáo Hòa Hảo"><option value="Thờ cúng tổ tiên"><option value="Không theo tôn giáo"></datalist></label>
   <label>Câu hỏi<textarea id="ask" rows="3" maxlength="500"></textarea></label>
-  <div id="err" class="err"></div>
+  <label class="consent"><input type="checkbox" id="consent"><span>Tôi đồng ý cho chủ trang lưu tên, năm sinh, tôn giáo, câu hỏi của tôi chỉ để phục vụ việc xem bói. Thông tin được xóa khi buổi xem hoàn tất.</span></label>
+  <div id="err" class="err" role="alert" aria-live="assertive"></div>
   <button id="submit">Gửi vào hàng đợi</button>
 </section>
 
@@ -84,6 +99,14 @@ footer{margin-top:40px;text-align:center}
 <section id="custQueue" class="hide"></section>
 
 <div id="ownerView" class="hide">
+  <div class="card">
+    <div class="row">
+      <button class="sm" id="toggleOpen"></button>
+      <button class="sm ghost" id="mute"></button>
+      <input id="search" type="search" placeholder="🔍 Tìm tên / TikTok / mã CK" style="flex:1;min-width:180px;margin:0">
+    </div>
+    <div id="stats" class="note" style="margin-top:8px"></div>
+  </div>
   <h2>📺 Hàng đợi Live TikTok <span id="count" class="note"></span></h2>
   <div id="queue"></div>
   <div id="slotQueues"></div>
@@ -91,11 +114,12 @@ footer{margin-top:40px;text-align:center}
 </div>
 
 <footer>
-  <button class="ghost sm" id="login">Login (only for administrator !!! )</button>
+  <button class="ghost sm hide" id="login">Login (only for administrator !!! )</button>
   <button class="ghost sm hide" id="logout">Đăng xuất</button>
 </footer>
 </main>
 <div id="nf" class="hide" style="text-align:center;padding:20vh 16px;font-family:Arial,sans-serif"><h1 style="font-size:56px;margin:0">404</h1><p class="note">Not Found</p><button class="ghost sm hide" id="login2">Login</button></div>
+<div id="toasts" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -108,172 +132,337 @@ const FIREBASE_CONFIG = {
   projectId: "queue-c472c",
   appId: "1:90693929755:web:17cf5faf37d5e40ca1a1be"
 };
-const OWNER_EMAIL = "laptop160306@gmail.com"; // chỉ email này được xác nhận CK / bấm "Xong"
+const OWNER_EMAIL = "laptop160306@gmail.com"; // chỉ để hiện giao diện; quyền thật được kiểm tra trong firestore.rules
 const BANK = { code: "MB", name: "MB Bank", number: "5346974980006", holder: "DUONG VAN TUYEN", amount: "Tùy tâm" };
+const TZ = "Asia/Ho_Chi_Minh";
+// day: 0=CN … 6=T7 ; hour: giờ bắt đầu (giờ Việt Nam)
+const SLOTS = {
+  tue: { day: 2, label: "Tối thứ 3, từ 21:00" },
+  wed: { day: 3, label: "Tối thứ 4, từ 21:00" },
+  thu: { day: 4, label: "Tối thứ 5, từ 21:00" },
+  fri: { day: 5, label: "Tối thứ 6, từ 21:00" },
+  sat: { day: 6, label: "Tối thứ 7, từ 21:00" },
+  sun: { day: 0, label: "Tối Chủ nhật, lúc 19:00" }
+};
+const SLOT_CUTOFF_HOUR = 23; // sau 23:00 của đúng ngày đó thì chuyển sang tuần sau
 // ===============================================
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth(), db = firebase.firestore();
-const p2 = n => String(n).padStart(2, "0");
-const fmt = ts => { if (!ts) return ""; const d = new Date(ts); return `lúc ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}, ngày ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+const SERVER_TS = () => firebase.firestore.FieldValue.serverTimestamp();
+const qRef = id => db.collection("queue").doc(id);
+const tRef = id => db.collection("tickets").doc(id);
 
-const SLOTS = { tue: "Tối thứ 3, từ 21:00", wed: "Tối thứ 4, từ 21:00", thu: "Tối thứ 5, từ 21:00", fri: "Tối thứ 6, từ 21:00", sat: "Tối thứ 7, từ 21:00", sun: "Tối Chủ nhật, lúc 19:00" };
-const slotOpts = (sel) => Object.entries(SLOTS).map(([k, v]) => `<option value="${k}"${k === sel ? " selected" : ""}>${v}</option>`).join("");
-let kind = "live", step = "kind", switching = false, switchVal = "tue";
-function showStep() { $("#chooseKind").classList.toggle("hide", step !== "kind"); $("#choose").classList.toggle("hide", step !== "live"); $("#form").classList.toggle("hide", step !== "form"); }
-let uid = null, isOwner = false, mode = null, queueDocs = {}, ticketDocs = {}, unsubTickets = null;
+// ---------- Thời gian (luôn tính theo giờ Việt Nam, thời điểm ghi lấy từ máy chủ) ----------
+const ms = v => (v && typeof v.toMillis === "function") ? v.toMillis() : (typeof v === "number" ? v : 0);
+const fmt = v => { const t = ms(v); if (!t) return ""; const d = new Date(t);
+  return `lúc ${d.toLocaleTimeString("vi-VN", { timeZone: TZ, hour12: false })}, ngày ${d.toLocaleDateString("vi-VN", { timeZone: TZ })}`; };
+const vnNow = () => new Date(Date.now() + 7 * 3600e3);                 // dùng getUTC* trên đối tượng này
+const todayVN = () => vnNow().toISOString().slice(0, 10);               // "YYYY-MM-DD"
+const dm = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "") ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : "";
+function nextSlotDate(key) {
+  const n = vnNow(); let add = (SLOTS[key].day - n.getUTCDay() + 7) % 7;
+  if (add === 0 && n.getUTCHours() >= SLOT_CUTOFF_HOUR) add = 7;
+  return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + add)).toISOString().slice(0, 10);
+}
+const slotLabel = t => (SLOTS[t.slot] ? SLOTS[t.slot].label : "") + (t.slotDate ? " · " + dm(t.slotDate) : "");
+const slotOpts = sel => Object.keys(SLOTS).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(SLOTS[k].label)} (${dm(nextSlotDate(k))})</option>`).join("");
+const gk = t => (t.slotDate || "") + "|" + t.slot;   // khóa nhóm "buổi xem" của khách đặt sau
+
+// ---------- Tiện ích giao diện ----------
+function toast(msg, type) {
+  const el = document.createElement("div"); el.className = "toast " + (type || ""); el.textContent = msg;
+  $("#toasts").appendChild(el); setTimeout(() => el.remove(), 5000);
+}
+function setStatus(msg, retry) {
+  const s = $("#status"); s.classList.toggle("hide", !msg);
+  s.innerHTML = esc(msg || "") + (retry ? ' <button class="sm" id="retry">Thử lại</button>' : "");
+}
+let muted = false; try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
+let actx = null;
+function beep() {
+  if (muted) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
+    o.frequency.value = 880; g.gain.value = .08; o.start(); o.stop(actx.currentTime + .18); } catch (e) {}
+}
+const errMsg = er => (er && er.code === "permission-denied")
+  ? "Không có quyền thực hiện (có thể đang đóng nhận khách, hoặc cần Publish lại firestore.rules mới nhất)."
+  : (er && (er.message || er.code)) || String(er);
+
+// ---------- Trạng thái ----------
+let kind = "live", step = "kind", switching = false, switchVal = "tue", mode = null;
+let uid = null, isOwner = false;
+let queueDocs = {}, ticketDocs = {}, myTicket = null, historyDocs = [], cfg = { open: true };
+let queueReady = false, hadTicket = false, search = "", view = { liveQ: [], laterG: {} };
+let unsubs = [];
+
+function showStep() {
+  $("#chooseKind").classList.toggle("hide", step !== "kind");
+  $("#choose").classList.toggle("hide", step !== "live");
+  $("#form").classList.toggle("hide", step !== "form");
+}
+
+// Thứ tự: đang xem → đã trả phí (theo giờ máy chủ xác nhận) → miễn phí (theo giờ gửi)
+const order = arr => arr.slice().sort((a, b) => {
+  if (!!a.current !== !!b.current) return a.current ? -1 : 1;
+  const ap = !!a.paidAt, bp = !!b.paidAt;
+  if (ap !== bp) return ap ? -1 : 1;
+  return ap ? ms(a.paidAt) - ms(b.paidAt) : ms(a.createdAt) - ms(b.createdAt);
+});
 
 function render() {
-  const list = Object.entries(queueDocs).map(([id, t]) => ({ id, ...t })).filter(t => !t.done);
+  if (!uid || !queueReady) return;
+  setStatus("");
+  const all = Object.entries(queueDocs).map(([id, t]) => ({ id, ...t })).filter(t => !t.done);
   const isLater = t => t.kind === "later";
-  const live = list.filter(t => !isLater(t));
-  const donors = live.filter(t => t.mode === "donate" && t.paidAt).sort((a, b) => a.paidAt - b.paidAt);
-  const free = live.filter(t => t.mode === "free").sort((a, b) => a.createdAt - b.createdAt);
-  const q = [...donors, ...free];   // hàng Live: khách đã được xác nhận trả phí trước, rồi tới khách miễn phí
-  const slotQ = s => list.filter(t => isLater(t) && t.slot === s && t.paidAt).sort((a, b) => a.paidAt - b.paidAt);
-  const pending = list.filter(t => t.mode === "donate" && !t.paidAt).sort((a, b) => a.createdAt - b.createdAt);
+  const liveQ = order(all.filter(t => !isLater(t) && (t.mode === "free" || t.paidAt)));
+  const laterG = {};
+  all.filter(t => isLater(t) && t.paidAt).forEach(t => (laterG[gk(t)] = laterG[gk(t)] || []).push(t));
+  Object.keys(laterG).forEach(k => laterG[k] = order(laterG[k]));
+  const pending = all.filter(t => t.mode === "donate" && !t.paidAt).sort((a, b) => ms(a.createdAt) - ms(b.createdAt));
+  view = { liveQ, laterG };
 
-  // Chủ trang: thấy tất cả
   $("#ownerView").classList.toggle("hide", !isOwner);
-  $("#count").textContent = q.length ? `(${q.length} khách)` : "";
-  $("#queue").innerHTML = q.length ? q.map((t, i) => item(t, i + 1)).join("") : '<div class="card note">Hiện chưa có ai trong hàng đợi.</div>';
-  $("#slotQueues").innerHTML = Object.keys(SLOTS).map(k => { const a = slotQ(k); return a.length ? `<h2>📅 ${SLOTS[k]} <span class="note">(${a.length} khách)</span></h2>` + a.map((t, i) => item(t, i + 1)).join("") : ""; }).join("");
-  $("#pendingWrap").classList.toggle("hide", !pending.length);
-  $("#pending").innerHTML = pending.map(t => item(t, null)).join("");
+  if (isOwner) renderOwner(liveQ, laterG, pending);
 
-  // Khách: chỉ thấy vé của mình + hàng đợi cùng loại
-  const m = list.find(t => t.uid === uid), box = $("#mine");
-  if (m && !isOwner) {
-    const mq = isLater(m) ? slotQ(m.slot) : q;
-    const pos = mq.findIndex(t => t.id === m.id) + 1;
-    const needPay = (m.mode === "donate" && !m.paidAt) || m.wantPaid;
-    const kindTag = isLater(m) ? `<span class="tag">📅 Xem sau</span> ` : `<span class="tag">📺 Live TikTok</span> `;
-    let h = `<div class="card me"><b>Vé của bạn</b><div style="margin:6px 0">${kindTag}${m.mode === "donate" ? '<span class="tag ok">Quẻ trả phí</span>' : '<span class="tag free">Quẻ miễn phí</span>'}</div>Đặt lịch: <b>${fmt(m.createdAt)}</b><br>`;
-    if (isLater(m)) h += `Khung giờ xem: <b>${esc(SLOTS[m.slot])}</b><br>`;
-    if (m.paidAt) h += `Được xác nhận chuyển khoản: <b>${fmt(m.paidAt)}</b><br>`;
-    if (pos) h += `Số thứ tự: <span class="pos">#${pos}</span>` + (m.wantPaid ? `<div class="note">Đây là số thứ tự hàng miễn phí. Số này sẽ bị xóa khi chủ trang xác nhận bạn đã chuyển khoản trả phí.</div>` : "");
-    if (needPay) {
-      const memo = "BOOK " + (m.code || m.id);
-      const qr = `https://img.vietqr.io/image/${BANK.code}-${BANK.number}-compact2.png?addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(BANK.holder)}`;
-      h += `<div style="margin-top:8px">Đang chờ xác nhận chuyển khoản.</div><div class="bank"><img src="${qr}" alt="QR chuyển khoản">Ngân hàng: ${esc(BANK.name)}<br>STK: <b>${esc(BANK.number)}</b><br>Chủ TK: ${esc(BANK.holder)}<br>Số tiền: ${esc(BANK.amount)}<br>Nội dung CK: <b>${esc(memo)}</b></div>${m.transferAt ? `<div>Bạn đã báo chuyển khoản <b>${fmt(m.transferAt)}</b>. Vui lòng chờ chủ trang xác nhận.</div>` : `<button id="claim">✅ Tôi đã chuyển khoản</button>`}<div class="note" style="margin-top:8px">Sau khi chủ trang xác nhận, bạn sẽ được xếp vào hàng đợi theo thứ tự được xác nhận.</div>`;
+  const m = (!isOwner && queueDocs[uid]) ? { id: uid, ...queueDocs[uid] } : null;
+  if (m && !m.done) { hadTicket = true; renderGuest(m, liveQ, laterG); }
+  else {
+    if (hadTicket) { hadTicket = false; toast("Lượt xem của bạn đã hoàn tất hoặc đã được hủy.", "good"); }
+    $("#mine").classList.add("hide"); $("#custQueue").classList.add("hide");
+    document.title = "Đặt lịch xem bói";
+    if (!isOwner) {
+      const closed = cfg.open === false;
+      $("#closedBanner").classList.toggle("hide", !closed);
+      if (closed) ["#chooseKind", "#choose", "#form"].forEach(i => $(i).classList.add("hide")); else showStep();
     }
-    if (!isLater(m)) {
-      if (m.mode === "free" && !m.wantPaid) h += `<div style="margin-top:12px"><button id="upgrade">⬆ Chuyển lên quẻ trả phí</button></div>`;
-      if (!switching) h += `<div style="margin-top:12px"><button class="ghost" id="switch">🕘 Chuyển sang xem lúc khác</button></div>`;
-      else h += `<div class="bank" style="font-family:inherit"><b>Chọn khung giờ xem sau</b> (quẻ trả phí)<select id="switchSlot">${slotOpts(switchVal)}</select>${m.mode === "free" ? '<div class="note" style="margin-bottom:8px">Bạn đang xem miễn phí, chuyển sang xem sau sẽ cần chuyển khoản.</div>' : ""}<button id="switchOk">Xác nhận</button> <button class="ghost" id="switchCancel">Hủy</button></div>`;
-    }
-    box.innerHTML = h + `</div>`; box.classList.remove("hide");
-    const cq = $("#custQueue");
-    cq.innerHTML = `<h2>${isLater(m) ? "Hàng đợi " + esc(SLOTS[m.slot]) : "Hàng đợi Live TikTok"} <span class="note">(${mq.length} khách)</span></h2><div class="card" style="padding:0;overflow-x:auto"><table><tr><th>STT</th><th>Tên</th><th>Loại quẻ</th></tr>` +
-      (mq.length ? mq.map((t, i) => `<tr class="${t.id === m.id ? "mine" : ""}"><td>#${i + 1}</td><td>${esc(t.name)}${t.id === m.id ? " (bạn)" : ""}</td><td>${t.mode === "donate" ? "Trả phí" : "Miễn phí"}</td></tr>`).join("") : '<tr><td colspan="3" class="note">Chưa có ai trong hàng đợi.</td></tr>') + `</table></div>`;
-    cq.classList.remove("hide");
-    ["#chooseKind", "#choose", "#form"].forEach(i => $(i).classList.add("hide"));
-  } else {
-    box.classList.add("hide"); $("#custQueue").classList.add("hide");
-    if (!isOwner) showStep();
   }
-  if (isOwner) ["#chooseKind", "#choose", "#form"].forEach(i => $(i).classList.add("hide"));
+  if (isOwner) { ["#chooseKind", "#choose", "#form"].forEach(i => $(i).classList.add("hide")); $("#closedBanner").classList.add("hide"); }
+}
+
+function renderOwner(liveQ, laterG, pending) {
+  const match = t => { if (!search) return true; const k = ticketDocs[t.id] || {};
+    return `${t.name} ${k.code || ""} ${k.tiktok || ""}`.toLowerCase().includes(search); };
+  $("#toggleOpen").textContent = cfg.open === false ? "▶ Mở nhận khách" : "⏸ Tạm đóng nhận khách";
+  $("#mute").textContent = muted ? "🔇 Đang tắt tiếng" : "🔔 Bật tiếng báo";
+  const start = Date.parse(todayVN() + "T00:00:00+07:00");
+  const today = historyDocs.filter(h => ms(h.finishedAt) >= start);
+  $("#stats").textContent = (cfg.open === false ? "⏸ ĐANG ĐÓNG nhận khách · " : "") +
+    `Hôm nay đã xem xong: ${today.length} khách (trả phí: ${today.filter(h => h.paidAt).length})`;
+
+  $("#count").textContent = liveQ.length ? `(${liveQ.length} khách)` : "";
+  $("#queue").innerHTML = liveQ.length
+    ? `<div class="row" style="margin-bottom:6px"><button class="sm" data-next="live">⏭ Mời người tiếp theo</button></div>` + liveQ.map((t, i) => match(t) ? item(t, i + 1) : "").join("")
+    : '<div class="card note">Hiện chưa có ai trong hàng đợi.</div>';
+
+  const td = todayVN();
+  $("#slotQueues").innerHTML = Object.keys(laterG).sort().map(k => {
+    const a = laterG[k], d = k.split("|")[0], past = d && d < td;
+    return `<h2>📅 ${esc(slotLabel(a[0]))} <span class="note">(${a.length} khách)</span>${past ? ' <span class="tag">đã qua</span>' : ""}</h2>` +
+      `<div class="row" style="margin-bottom:6px"><button class="sm" data-next="${esc(k)}">⏭ Mời người tiếp theo</button>${past ? `<button class="sm ghost" data-clean="${esc(k)}">🧹 Dọn buổi đã qua</button>` : ""}</div>` +
+      a.map((t, i) => match(t) ? item(t, i + 1) : "").join("");
+  }).join("");
+  $("#pendingWrap").classList.toggle("hide", !pending.length);
+  $("#pending").innerHTML = pending.map(t => match(t) ? item(t, null) : "").join("");
+}
+
+function renderGuest(m, liveQ, laterG) {
+  const isLater = m.kind === "later";
+  const mq = isLater ? (laterG[gk(m)] || []) : liveQ;
+  const pos = mq.findIndex(t => t.id === m.id) + 1, ahead = pos - 1;
+  const needPay = (m.mode === "donate" && !m.paidAt) || (m.wantPaid && !m.paidAt);
+  const code = myTicket && myTicket.code ? myTicket.code : "…";
+  const kindTag = isLater ? '<span class="tag">📅 Xem sau</span> ' : '<span class="tag">📺 Live TikTok</span> ';
+  let h = `<div class="card me"><b>Vé của bạn</b><div style="margin:6px 0">${kindTag}${m.mode === "donate" ? '<span class="tag ok">Quẻ trả phí</span>' : '<span class="tag free">Quẻ miễn phí</span>'}</div>`;
+  if (m.current) h += `<div class="banner" role="status">🔮 Đến lượt bạn! Hãy sẵn sàng nhé.</div>`;
+  else if (pos && ahead === 1) h += `<div class="banner warn2" role="status">⏳ Sắp đến lượt bạn (còn 1 người phía trước).</div>`;
+  h += `Đặt lịch: <b>${fmt(m.createdAt)}</b><br>`;
+  if (isLater) {
+    h += `Khung giờ xem: <b>${esc(slotLabel(m))}</b><br>`;
+    if (m.slotDate && m.slotDate < todayVN()) h += `<div class="note">Buổi này đã qua. Vui lòng liên hệ chủ trang hoặc đặt lại.</div>`;
+  }
+  if (m.paidAt) h += `Được xác nhận chuyển khoản: <b>${fmt(m.paidAt)}</b><br>`;
+  if (pos) h += `Số thứ tự: <span class="pos">#${pos}</span>` + (pos > 1 ? ` <span class="note">(còn ${ahead} người trước bạn)</span>` : "") +
+    (m.wantPaid && !m.paidAt ? `<div class="note">Đây là số thứ tự hàng miễn phí. Số này sẽ bị xóa khi chủ trang xác nhận bạn đã chuyển khoản trả phí.</div>` : "");
+  if (needPay) {
+    const memo = "BOOK " + code;
+    const qr = `https://img.vietqr.io/image/${BANK.code}-${BANK.number}-compact2.png?addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(BANK.holder)}`;
+    h += `<div style="margin-top:8px">Đang chờ xác nhận chuyển khoản.</div><div class="bank"><img src="${qr}" alt="QR chuyển khoản">Ngân hàng: ${esc(BANK.name)}<br>STK: <b>${esc(BANK.number)}</b><br>Chủ TK: ${esc(BANK.holder)}<br>Số tiền: ${esc(BANK.amount)}<br>Nội dung CK: <b>${esc(memo)}</b></div>` +
+      (m.transferAt ? `<div>Bạn đã báo chuyển khoản <b>${fmt(m.transferAt)}</b>. Vui lòng chờ chủ trang xác nhận.</div>` : `<button id="claim">✅ Tôi đã chuyển khoản</button>`) +
+      `<div class="note" style="margin-top:8px">Sau khi chủ trang xác nhận, bạn sẽ được xếp vào hàng đợi theo thứ tự được xác nhận.</div>`;
+  }
+  if (!isLater && !m.current) {
+    if (m.mode === "free" && !m.wantPaid) h += `<div style="margin-top:12px"><button id="upgrade">⬆ Chuyển lên quẻ trả phí</button></div>`;
+    if (!switching) h += `<div style="margin-top:12px"><button class="ghost" id="switch">🕘 Chuyển sang xem lúc khác</button></div>`;
+    else h += `<div class="bank" style="font-family:inherit"><b>Chọn khung giờ xem sau</b> (quẻ trả phí)<select id="switchSlot">${slotOpts(switchVal)}</select>${m.mode === "free" ? '<div class="note" style="margin-bottom:8px">Bạn đang xem miễn phí, chuyển sang xem sau sẽ cần chuyển khoản.</div>' : ""}<button id="switchOk">Xác nhận</button> <button class="ghost" id="switchCancel">Hủy</button></div>`;
+  }
+  if (!m.paidAt && !m.current) h += `<div style="margin-top:12px"><button class="ghost sm" id="cancel">🗑 Hủy vé của tôi</button></div>`;
+  const box = $("#mine"); box.innerHTML = h + `</div>`; box.classList.remove("hide");
+  const cq = $("#custQueue");
+  cq.innerHTML = `<h2>${isLater ? "Hàng đợi " + esc(slotLabel(m)) : "Hàng đợi Live TikTok"} <span class="note">(${mq.length} khách)</span></h2><div class="card" style="padding:0;overflow-x:auto"><table><tr><th>STT</th><th>Tên</th><th>Loại quẻ</th></tr>` +
+    (mq.length ? mq.map((t, i) => `<tr class="${t.id === m.id ? "mine" : (t.current ? "curr" : "")}"><td>#${i + 1}</td><td>${t.current ? "▶ " : ""}${esc(t.name)}${t.id === m.id ? " (bạn)" : ""}</td><td>${t.mode === "donate" ? "Trả phí" : "Miễn phí"}</td></tr>`).join("") : '<tr><td colspan="3" class="note">Chưa có ai trong hàng đợi.</td></tr>') + `</table></div>`;
+  cq.classList.remove("hide");
+  document.title = pos ? `(#${pos}) Đặt lịch xem bói` : "Đặt lịch xem bói";
+  ["#chooseKind", "#choose", "#form", "#closedBanner"].forEach(i => $(i).classList.add("hide"));
 }
 
 function item(t, pos) {
-  const kindTag = t.kind === "later" ? `<span class="tag">📅 ${esc(SLOTS[t.slot])}</span>` : '<span class="tag">📺 Live</span>';
-  const tag = t.mode === "donate" ? (t.paidAt ? '<span class="tag ok">Trả phí ✓</span>' : '<span class="tag">Trả phí – chưa CK</span>') : (t.wantPaid ? '<span class="tag">Miễn phí → muốn lên trả phí, chờ CK</span>' : '<span class="tag free">Miễn phí</span>');
+  const kindTag = t.kind === "later" ? `<span class="tag">📅 ${esc(slotLabel(t))}</span>` : '<span class="tag">📺 Live</span>';
+  const tag = t.mode === "donate" ? (t.paidAt ? '<span class="tag ok">Trả phí ✓</span>' : '<span class="tag">Trả phí – chưa CK</span>')
+    : (t.wantPaid ? '<span class="tag">Miễn phí → muốn lên trả phí, chờ CK</span>' : '<span class="tag free">Miễn phí</span>');
   let body = "";
   if (isOwner) {
-    let acts = "";
-    if ((t.mode === "donate" && !t.paidAt) || t.wantPaid) acts += `<button class="sm" data-pay="${t.id}">Xác nhận đã CK</button> `;
-    acts += `<button class="sm ghost" data-done="${t.id}">Đã xem xong</button> <button class="sm ghost" data-del="${t.id}">Xóa</button>`;
     const tk = ticketDocs[t.id] || {};
-    const needPay = (t.mode === "donate" && !t.paidAt) || t.wantPaid;
+    const needPay = (t.mode === "donate" && !t.paidAt) || (t.wantPaid && !t.paidAt);
+    let acts = "";
+    if (needPay) acts += `<button class="sm" data-pay="${esc(t.id)}">Xác nhận đã CK</button> `;
+    if (t.current) acts += `<span class="tag ok">▶ Đang xem</span> `;
+    else if (!(t.mode === "donate" && !t.paidAt)) acts += `<button class="sm" data-call="${esc(t.id)}">▶ Bắt đầu xem</button> `;
+    acts += `<button class="sm ghost" data-done="${esc(t.id)}">Đã xem xong</button> <button class="sm ghost" data-del="${esc(t.id)}">Xóa</button>`;
     const payInfo = t.paidAt ? `Đã xác nhận CK: <b>${fmt(t.paidAt)}</b>` : (t.transferAt ? `Khách báo đã CK: <b>${fmt(t.transferAt)}</b>` : (needPay ? "Khách chưa báo chuyển khoản" : ""));
     body = `<div class="note" style="margin:4px 0">Đặt lịch: ${fmt(t.createdAt)}${payInfo ? "<br>" + payInfo : ""}</div>` +
-      `<div>🎂 Năm sinh: <b>${esc(tk.birthYear)}</b> · 🙏 Tôn giáo: <b>${esc(tk.religion)}</b></div>` +
-      `<div style="margin:4px 0">❓ ${esc(tk.ask)}</div><small class="note">Mã CK: ${esc(t.code || t.id)}</small><div class="row" style="margin-top:6px">${acts}</div>`;
+      `<div>🎂 Năm sinh: <b>${esc(tk.birthYear)}</b> · 🙏 Tôn giáo: <b>${esc(tk.religion)}</b>${tk.tiktok ? ` · 📱 <b>${esc(tk.tiktok)}</b>` : ""}</div>` +
+      `<div style="margin:4px 0">❓ ${esc(tk.ask)}</div><small class="note">Mã CK: ${esc(tk.code || "—")}</small><div class="row" style="margin-top:6px">${acts}</div>`;
   }
-  return `<div class="card q ${t.uid === uid ? "me" : ""}">${pos ? `<div class="pos">${pos}</div>` : ""}<div style="flex:1"><div class="row"><b>${esc(t.name)}</b>${kindTag}${tag}</div>${body}</div></div>`;
+  return `<div class="card q ${t.current ? "cur" : (t.uid === uid ? "me" : "")}">${pos ? `<div class="pos">${pos}</div>` : ""}<div style="flex:1"><div class="row"><b>${esc(t.name)}</b>${kindTag}${tag}</div>${body}</div></div>`;
 }
 
+// ---------- Hành động của chủ trang ----------
+function addFinish(batch, t) {
+  batch.set(db.collection("history").doc(), { name: t.name, mode: t.mode, kind: t.kind, slot: t.slot || null, slotDate: t.slotDate || null,
+    createdAt: t.createdAt || null, paidAt: t.paidAt || null, finishedAt: SERVER_TS(), outcome: "done" });
+  batch.delete(qRef(t.id)); batch.delete(tRef(t.id));
+}
+const groupOf = t => t.kind === "later" ? (view.laterG[gk(t)] || []) : view.liveQ;
+async function callNext(key) {
+  const list = key === "live" ? view.liveQ : (view.laterG[key] || []);
+  const cur = list.find(t => t.current), next = list.find(t => !t.current);
+  if (!cur && !next) return;
+  if (cur && !confirm(`Hoàn tất "${cur.name}" và mời người tiếp theo?`)) return;
+  const b = db.batch();
+  if (cur) addFinish(b, cur);
+  if (next) b.update(qRef(next.id), { current: true });
+  await b.commit();
+}
+async function callOne(id) {
+  const t = queueDocs[id]; if (!t) return;
+  const b = db.batch();
+  groupOf({ id, ...t }).filter(x => x.current && x.id !== id).forEach(x => b.update(qRef(x.id), { current: false }));
+  b.update(qRef(id), { current: true }); await b.commit();
+}
+async function confirmPay(id) {
+  await db.runTransaction(async tx => {
+    const s = await tx.get(qRef(id)); if (!s.exists || s.data().paidAt) return;
+    const upd = { paidAt: SERVER_TS() };
+    if (s.data().mode === "free") { upd.mode = "donate"; upd.wantPaid = false; }   // rời hàng miễn phí khi được xác nhận trả phí
+    tx.update(qRef(id), upd);
+  });
+}
+async function cleanPast(key) {
+  const list = view.laterG[key] || [];
+  if (!list.length || !confirm(`Xóa ${list.length} vé của buổi đã qua này?`)) return;
+  const b = db.batch(); list.forEach(t => { b.delete(qRef(t.id)); b.delete(tRef(t.id)); }); await b.commit();
+}
+
+// ---------- Sự kiện ----------
 document.addEventListener("change", e => { if (e.target.id === "switchSlot") switchVal = e.target.value; });
+$("#search").addEventListener("input", e => { search = e.target.value.trim().toLowerCase(); render(); });
 $("#slot").innerHTML = '<option value="">-- Chọn thời gian --</option>' + slotOpts("");
+
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
   try {
-    if (b.dataset.kind) {
-      kind = b.dataset.kind;
+    if (d.kind) {
+      kind = d.kind;
       if (kind === "later") { mode = "donate"; $("#formTitle").textContent = "📅 Đặt lịch xem sau (quẻ trả phí)"; $("#slotBox").classList.remove("hide"); step = "form"; }
       else step = "live";
       showStep();
     }
-    else if (b.dataset.mode) { kind = "live"; mode = b.dataset.mode; $("#formTitle").textContent = mode === "donate" ? "📺 Live – donate (ưu tiên)" : "📺 Live – xem miễn phí"; $("#slotBox").classList.add("hide"); step = "form"; showStep(); }
+    else if (d.mode) { kind = "live"; mode = d.mode; $("#formTitle").textContent = mode === "donate" ? "📺 Live – donate (ưu tiên)" : "📺 Live – xem miễn phí"; $("#slotBox").classList.add("hide"); step = "form"; showStep(); }
     else if (b.id === "back") { step = kind === "later" ? "kind" : "live"; showStep(); }
     else if (b.id === "backKind") { step = "kind"; showStep(); }
+    else if (b.id === "retry") location.reload();
     else if (b.id === "switch") { switching = true; render(); }
     else if (b.id === "switchCancel") { switching = false; render(); }
     else if (b.id === "switchOk") {
-      const mine = Object.entries(queueDocs).find(([id, t]) => t.uid === uid && !t.done);
-      if (mine) {
-        b.disabled = true;
-        try { await db.runTransaction(async tx => { tx.update(db.collection("queue").doc(mine[0]), { kind: "later", slot: switchVal, mode: "donate", wantPaid: false }); }); switching = false; }
-        catch (er) { b.disabled = false; alert("Không chuyển được: " + (er.message || er.code) + "\n(Nếu lỗi permissions: chủ trang cần Publish lại firestore.rules mới nhất.)"); }
-      }
+      b.disabled = true;
+      try { await qRef(uid).update({ kind: "later", slot: switchVal, slotDate: nextSlotDate(switchVal), mode: "donate", wantPaid: false }); switching = false; toast("Đã chuyển sang xem sau.", "good"); }
+      catch (er) { b.disabled = false; toast("Không chuyển được: " + errMsg(er), "bad"); }
     }
-    else if (b.id === "submit") {
-      const name = $("#name").value.trim(), ask = $("#ask").value.trim(), religion = $("#religion").value.trim();
-      const birthYear = parseInt($("#year").value, 10), thisYear = new Date().getFullYear();
-      if (!name || !religion || !ask || !birthYear) { $("#err").textContent = "Vui lòng điền đầy đủ tên, năm sinh, tôn giáo và câu hỏi."; return; }
-      if (birthYear < 1900 || birthYear > thisYear) { $("#err").textContent = "Năm sinh không hợp lệ."; return; }
-      if (thisYear - birthYear < 16) { await blockMe("under16"); return; }
-      if (isChristian(religion)) { await blockMe("christian"); return; }
-      $("#err").textContent = "";
-      const ref = db.collection("queue").doc();
-      // Mã chuyển khoản ngắn gồm 4 chữ số, không trùng với mã đã có
-      const used = new Set(Object.values(queueDocs).map(t => t.code));
-      let code; do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (used.has(code));
-      const slot = kind === "later" ? $("#slot").value : null;
-      if (kind === "later" && !SLOTS[slot]) { $("#err").textContent = "Vui lòng chọn thời gian xem."; return; }
-      await ref.set({ uid, name, mode, kind, slot, wantPaid: false, code, createdAt: Date.now(), paidAt: null, done: false });
-      await db.collection("tickets").doc(ref.id).set({ uid, ask, birthYear, religion });
-      step = "kind"; ["#ask", "#year", "#religion"].forEach(i => $(i).value = "");
-    }
-    else if (b.dataset.pay) {
-      // Thứ tự hàng đợi = thứ tự chủ trang bấm xác nhận (ai được xác nhận trước thì xếp trước)
-      const now = Date.now(), t = queueDocs[b.dataset.pay] || {};
-      const upd = { paidAt: now, confirmedAt: now };
-      if (t.mode === "free") { upd.mode = "donate"; upd.wantPaid = false; }   // khách miễn phí lên trả phí: rời hàng miễn phí, số thứ tự miễn phí bị xóa
-      await db.collection("queue").doc(b.dataset.pay).update(upd);
-    }
+    else if (b.id === "submit") await submitForm(b);
     else if (b.id === "claim") {
-      const mine = Object.entries(queueDocs).find(([id, t]) => t.uid === uid && !t.done);
-      if (mine) {
-        b.disabled = true;
-        try { await db.runTransaction(async tx => { tx.update(db.collection("queue").doc(mine[0]), { transferAt: Date.now() }); }); }
-        catch (er) { b.disabled = false; alert("Không ghi nhận được: " + (er.message || er.code)); }
-      }
+      b.disabled = true;
+      try { await qRef(uid).update({ transferAt: SERVER_TS() }); toast("Đã ghi nhận. Vui lòng chờ chủ trang xác nhận.", "good"); }
+      catch (er) { b.disabled = false; toast("Không ghi nhận được: " + errMsg(er), "bad"); }
     }
-    else if (b.dataset.done) await db.collection("queue").doc(b.dataset.done).update({ done: true });
-    else if (b.dataset.del) { const id = b.dataset.del; await db.collection("queue").doc(id).delete(); await db.collection("tickets").doc(id).delete(); }
     else if (b.id === "upgrade") {
-      const mine = Object.entries(queueDocs).find(([id, t]) => t.uid === uid && !t.done);
-      if (mine && confirm("Chuyển lên quẻ trả phí? Bạn vẫn giữ số thứ tự miễn phí cho đến khi chủ trang xác nhận bạn đã chuyển khoản.")) {
-        b.disabled = true; b.textContent = "Đang xử lý…";
-        try {
-          // Dùng transaction: giao diện chỉ đổi sau khi máy chủ xác nhận thành công
-          const ref = db.collection("queue").doc(mine[0]);
-          await db.runTransaction(async tx => { tx.update(ref, { wantPaid: true }); });
-        } catch (er) {
-          b.disabled = false; b.textContent = "⬆ Chuyển lên quẻ trả phí";
-          alert("Không chuyển được: " + (er.message || er.code) + "\n(Nếu lỗi permissions: chủ trang cần Publish lại firestore.rules mới nhất.)");
-        }
-      }
+      if (!confirm("Chuyển lên quẻ trả phí? Bạn vẫn giữ số thứ tự miễn phí cho đến khi chủ trang xác nhận bạn đã chuyển khoản.")) return;
+      b.disabled = true; b.textContent = "Đang xử lý…";
+      try { await qRef(uid).update({ wantPaid: true }); }
+      catch (er) { b.disabled = false; b.textContent = "⬆ Chuyển lên quẻ trả phí"; toast("Không chuyển được: " + errMsg(er), "bad"); }
     }
+    else if (b.id === "cancel") {
+      if (!confirm("Hủy vé của bạn? Thông tin đã gửi sẽ bị xóa.")) return;
+      b.disabled = true;
+      try { const w = db.batch(); w.delete(qRef(uid)); w.delete(tRef(uid)); await w.commit(); hadTicket = false; step = "kind"; toast("Đã hủy vé.", "good"); }
+      catch (er) { b.disabled = false; toast("Không hủy được: " + errMsg(er), "bad"); }
+    }
+    // ----- chủ trang -----
+    else if (d.pay) await confirmPay(d.pay);
+    else if (d.call) await callOne(d.call);
+    else if (d.next) await callNext(d.next);
+    else if (d.clean) await cleanPast(d.clean);
+    else if (d.done) {
+      const t = queueDocs[d.done]; if (!t || !confirm(`Đánh dấu "${t.name}" đã xem xong? Thông tin riêng tư sẽ bị xóa.`)) return;
+      const w = db.batch(); addFinish(w, { id: d.done, ...t }); await w.commit();
+    }
+    else if (d.del) {
+      const t = queueDocs[d.del]; if (!t || !confirm(`Xóa vé của "${t.name}"? Không thể hoàn tác.`)) return;
+      const w = db.batch(); w.delete(qRef(d.del)); w.delete(tRef(d.del)); await w.commit();
+    }
+    else if (b.id === "toggleOpen") await db.collection("config").doc("settings").set({ open: cfg.open === false });
+    else if (b.id === "mute") { muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (er) {} render(); }
     else if (b.id === "login" || b.id === "login2") await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    else if (b.id === "logout") { await auth.signOut(); }
-  } catch (err) { $("#err").textContent = "Lỗi: " + (err.message || err.code); console.error(err); }
+    else if (b.id === "logout") await auth.signOut();
+  } catch (err) { toast("Lỗi: " + errMsg(err), "bad"); console.error(err); }
 });
 
-// Nút đăng nhập chỉ hiện khi mở link có đuôi #admin (khách bình thường không thấy)
+// ---------- Gửi vé ----------
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function makeCode() { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, x => CODE_CHARS[x % CODE_CHARS.length]).join(""); }
+
+async function submitForm(btn) {
+  const name = $("#name").value.trim(), ask = $("#ask").value.trim(), tiktok = $("#tiktok").value.trim();
+  const religion = $("#religion").value.trim().normalize("NFC");
+  const birthYear = parseInt($("#year").value, 10), thisYear = new Date().getUTCFullYear();
+  const fail = m => { $("#err").textContent = m; };
+  if (cfg.open === false) return fail("Hiện đang tạm đóng nhận khách.");
+  if (!name || !religion || !ask || !birthYear) return fail("Vui lòng điền đầy đủ tên, năm sinh, tôn giáo và câu hỏi.");
+  if (birthYear < 1900 || birthYear > thisYear) return fail("Năm sinh không hợp lệ.");
+  if (!$("#consent").checked) return fail("Vui lòng tích đồng ý lưu thông tin để tiếp tục.");
+  if (thisYear - birthYear < 16) { await blockMe("under16"); return; }
+  if (isChristian(religion)) { await blockMe("christian"); return; }
+  const slot = kind === "later" ? $("#slot").value : null;
+  if (kind === "later" && !SLOTS[slot]) return fail("Vui lòng chọn thời gian xem.");
+  fail("");
+  btn.disabled = true;
+  try {
+    const batch = db.batch();
+    batch.set(qRef(uid), { uid, name, mode, kind, slot, slotDate: kind === "later" ? nextSlotDate(slot) : null,
+      wantPaid: false, createdAt: SERVER_TS(), paidAt: null, current: false });
+    batch.set(tRef(uid), { uid, ask, birthYear, religion, tiktok, code: makeCode(), consent: true });
+    await batch.commit();            // cả hai cùng thành công hoặc cùng thất bại
+    ["#ask", "#year", "#religion", "#tiktok"].forEach(i => $(i).value = ""); $("#consent").checked = false;
+    step = "kind";
+  } catch (er) { fail("Không gửi được: " + errMsg(er)); console.error(er); }
+  finally { btn.disabled = false; }
+}
+
+// ---------- Chặn khách không được nhận ----------
 function updateAdminButtons() {
   const wantAdmin = location.hash === "#admin";
   $("#login").classList.toggle("hide", isOwner || !wantAdmin);
@@ -282,12 +471,10 @@ function updateAdminButtons() {
 }
 window.addEventListener("hashchange", updateAdminButtons);
 
-// ----- Chặn khách không được nhận (dưới 16 tuổi / theo Thiên chúa giáo): hiện trang 404 -----
-const isChristian = r => /thien chua|cong giao|ki-?\s?to|co doc|christian|catholic/.test(
-  r.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase());
-function showBlocked() {
-  $("#nf").classList.remove("hide"); $("#app").classList.add("hide"); document.title = "404 Not Found"; updateAdminButtons();
-}
+const stripVN = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();
+const CHRISTIAN_RE = /thien chua|cong giao|tin lanh|\bco doc\b|ki-? ?to|\bkito|dao chua|chinh thong giao|christ|catholic|protestant|jesus|\bchua gie ?su/;
+const isChristian = r => CHRISTIAN_RE.test(stripVN(r));
+function showBlocked() { $("#nf").classList.remove("hide"); $("#app").classList.add("hide"); document.title = "404 Not Found"; updateAdminButtons(); }
 async function blockMe(reason) {
   try { localStorage.setItem("nf", "1"); } catch (e) {}
   try { await db.collection("blocked").doc(uid).set({ at: Date.now(), reason }); } catch (e) {}
@@ -295,10 +482,44 @@ async function blockMe(reason) {
 }
 try { if (localStorage.getItem("nf") === "1") showBlocked(); } catch (e) {}
 
+// ---------- Đăng nhập & lắng nghe dữ liệu (chỉ bắt đầu sau khi đã có uid) ----------
+function stopListeners() {
+  unsubs.forEach(f => f()); unsubs = [];
+  queueDocs = {}; ticketDocs = {}; myTicket = null; historyDocs = []; queueReady = false;
+}
+const onListenErr = er => setStatus("Không đọc được dữ liệu: " + errMsg(er), true);
+function notifyOwner(msg) { toast(msg); beep(); }
+
+function startListeners() {
+  stopListeners();
+  unsubs.push(db.collection("queue").onSnapshot(s => {
+    if (isOwner && queueReady) s.docChanges().forEach(c => {
+      if (c.doc.metadata.hasPendingWrites) return;
+      const n = c.doc.data();
+      if (c.type === "added") notifyOwner("🔔 Khách mới: " + n.name);
+      else if (c.type === "modified" && n.transferAt && !(queueDocs[c.doc.id] || {}).transferAt) notifyOwner("💸 " + n.name + " báo đã chuyển khoản");
+    });
+    queueDocs = {}; s.docs.forEach(d => queueDocs[d.id] = d.data({ serverTimestamps: "estimate" }));
+    queueReady = true; render();
+  }, onListenErr));
+  unsubs.push(db.collection("config").doc("settings").onSnapshot(d => { cfg = Object.assign({ open: true }, d.exists ? d.data() : {}); render(); }, () => {}));
+  if (isOwner) {
+    unsubs.push(db.collection("tickets").onSnapshot(s => { ticketDocs = {}; s.docs.forEach(d => ticketDocs[d.id] = d.data()); render(); }, onListenErr));
+    const since = new Date(Date.parse(todayVN() + "T00:00:00+07:00"));
+    unsubs.push(db.collection("history").where("finishedAt", ">=", since).onSnapshot(s => { historyDocs = s.docs.map(d => d.data({ serverTimestamps: "estimate" })); render(); }, () => {}));
+  } else {
+    unsubs.push(tRef(uid).onSnapshot(d => { myTicket = d.exists ? d.data() : null; render(); }, () => {}));
+  }
+}
+
 auth.onAuthStateChanged(async u => {
-  if (!u) { await auth.signInAnonymously(); return; }
+  if (!u) {
+    try { await auth.signInAnonymously(); }
+    catch (er) { setStatus("Không kết nối được: " + errMsg(er), true); }
+    return;
+  }
   uid = u.uid;
-  isOwner = !!u.email && u.email === OWNER_EMAIL;
+  isOwner = !!u.email && u.email === OWNER_EMAIL && u.emailVerified;
   updateAdminButtons();
   if (isOwner) {
     try { localStorage.removeItem("nf"); } catch (e) {}
@@ -311,17 +532,10 @@ auth.onAuthStateChanged(async u => {
       if (d.exists) blocked = true;
       else if (blocked) await db.collection("blocked").doc(uid).set({ at: Date.now(), reason: "returning" });
     } catch (e) {}
-    if (blocked) { try { localStorage.setItem("nf", "1"); } catch (e) {} showBlocked(); }
+    if (blocked) { try { localStorage.setItem("nf", "1"); } catch (e) {} showBlocked(); stopListeners(); return; }
   }
-  $("#status").classList.add("hide");
-  if (unsubTickets) { unsubTickets(); unsubTickets = null; }
-  ticketDocs = {};
-  if (isOwner) unsubTickets = db.collection("tickets").onSnapshot(s => { ticketDocs = {}; s.docs.forEach(d => ticketDocs[d.id] = d.data()); render(); });
-  render();
+  startListeners();
 });
-db.collection("queue").onSnapshot(s => { queueDocs = {}; s.docs.forEach(d => queueDocs[d.id] = d.data()); render(); },
-  e => { $("#status").classList.remove("hide"); $("#status").textContent = "Không đọc được dữ liệu: " + e.message; });
 </script>
-
 </body>
 </html>
